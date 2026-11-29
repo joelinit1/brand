@@ -58,7 +58,7 @@ Don't edit the synced files by hand: change this repo and re-sync.
 
 ### Filament login background
 
-`<x-brand.auth-aurora />` gives every Filament auth page (login, password reset, email verification) the same background: the brand ink colour with two slow glows in the primary and accent colours, and the brand mark faintly to the right. Off production, it shows the app environment and `APP_NAME` in a badge at the bottom, so you can tell staging from local at a glance. It is pure CSS with no JavaScript, and the motion stops when the visitor's device asks for reduced motion.
+`<x-brand.auth-aurora />` gives every Filament auth page (login, password reset, email verification) the same background: the brand ink colour with two slow glows in the primary and accent colours, and nothing else. The panel's own logo on the card is the only branding. Off production, it shows the app environment and `APP_NAME` in a badge at the bottom, so you can tell staging from local at a glance. It is pure CSS with no JavaScript, and the motion stops when the visitor's device asks for reduced motion.
 
 Register it once in the PanelProvider, which the snippet in `tokens/filament-panel.php` already does:
 
