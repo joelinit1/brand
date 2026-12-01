@@ -1,0 +1,52 @@
+name: Tag release
+
+# Tags every merge to main with the next version, so apps can
+# `composer update joelinit1/brand` straight after a PR merges.
+# Patch bump by default; put [minor] or [major] in the PR title for a bigger
+# bump, or [skip tag] to merge without releasing.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: tag-release
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create the next version tag
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          if git tag --points-at HEAD | grep -q '^v'; then
+            echo "This commit is already tagged."
+            exit 0
+          fi
+
+          case "$MESSAGE" in
+            *"[skip tag]"*) echo "Skipped: [skip tag] in the commit message."; exit 0 ;;
+          esac
+
+          latest=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          IFS=. read -r major minor patch <<< "${latest:-v0.0.0}"
+          major=${major#v}
+          patch=${patch%%[!0-9]*}
+
+          case "$MESSAGE" in
+            *"[major]"*) major=$((major + 1)); minor=0; patch=0 ;;
+            *"[minor]"*) minor=$((minor + 1)); patch=0 ;;
+            *) patch=$((patch + 1)) ;;
+          esac
+
+          next="v${major}.${minor}.${patch}"
+          git tag "$next"
+          git push origin "$next"
+          echo "Tagged ${next} (previous: ${latest:-none})" >> "$GITHUB_STEP_SUMMARY"
