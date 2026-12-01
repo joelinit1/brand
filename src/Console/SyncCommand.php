@@ -57,7 +57,7 @@ class SyncCommand extends Command
             'Favicons: public/ (favicon.ico, favicon.svg, apple-touch-icon.png, android-chrome-*, maskable-512.png, site.webmanifest)',
             'CSS: resources/css/brand.css'.($tailwindVersion === 4 ? ' (includes the Tailwind v4 @theme)' : ''),
             'Blade: <x-brand.logo />, <x-brand.icon />, <x-brand.favicons />, <x-brand.auth-aurora />',
-            ...($clientBranding ? ['Client branding: app/Brand/ (ClientBranding, ApplyClientBranding, HasClientBranding)'] : []),
+            ...($clientBranding ? ['Client branding: app/Brand/ (ClientBranding, ClientFavicon, ApplyClientBranding, HasClientBranding)'] : []),
         ]);
 
         return self::SUCCESS;

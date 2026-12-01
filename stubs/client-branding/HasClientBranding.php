@@ -35,7 +35,7 @@ trait HasClientBranding
             ->darkModeBrandLogo(fn (ClientBranding $branding) => $branding->logoUrl()
                 ? $branding->logo(isDarkMode: true)
                 : $darkModeLogo)
-            ->favicon(fn (ClientBranding $branding): ?string => $branding->logoUrl() ?? $favicon)
+            ->favicon(fn (ClientBranding $branding): ?string => $branding->faviconUrl() ?? $favicon)
             ->middleware([ApplyClientBranding::class.':panel'])
             ->tenantMiddleware([ApplyClientBranding::class.':tenant'], isPersistent: true);
     }

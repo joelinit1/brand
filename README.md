@@ -42,7 +42,7 @@ php artisan brand:sync registration-space   # or jma-events
 | `resources/css/brand.css` | Onest `@font-face` rules, CSS variables, and the Tailwind v4 `@theme` when the app uses v4 |
 | `tailwind.brand.preset.js` | Only for Tailwind v3 apps |
 | `resources/views/components/brand/` | `logo`, `icon`, `favicons` and `auth-aurora` Blade components |
-| `app/Brand/` | Only with `--client-branding` (or once an app has it): `ClientBranding`, `ApplyClientBranding` and `HasClientBranding`. See [Client branding](#client-branding-white-label-panels) |
+| `app/Brand/` | Only with `--client-branding` (or once an app has it): `ClientBranding`, `ClientFavicon`, `ApplyClientBranding` and `HasClientBranding`. See [Client branding](#client-branding-white-label-panels) |
 
 Don't edit the synced files by hand: change this repo and re-sync.
 
@@ -82,9 +82,9 @@ Apps used by several clients can show each client's own logo, favicon, name and 
 php artisan brand:sync registration-space --client-branding
 ```
 
-This writes `App\Brand\ClientBranding`, `ApplyClientBranding` and the `HasClientBranding` trait into `app/Brand/`. They're copied rather than loaded from the package because the package is a dev dependency.
+This writes `App\Brand\ClientBranding`, `ClientFavicon`, `ApplyClientBranding` and the `HasClientBranding` trait into `app/Brand/`. They're copied rather than loaded from the package because the package is a dev dependency.
 
-**2. Give the app a client model.** By convention it's `App\Models\Client`, with `name`, `slug`, `brand_color` (hex) and `logo` (a storage path; a `logoUrl()` method on the model wins if it has one). The panel's tenant is either the client itself or has a `client` relationship leading to it, such as an event that belongs to a client. To use different names, set `brand.client_model`, `brand.tenant_client_relationship` or `brand.client_logo_disk` in `config/brand.php`.
+**2. Give the app a client model.** By convention it's `App\Models\Client`, with `name`, `slug`, `brand_color` (hex), `logo` (a storage path) and an optional square `icon` (a storage path). `logoUrl()`/`iconUrl()` methods on the model win if it has them. The panel's tenant is either the client itself or has a `client` relationship leading to it, such as an event that belongs to a client. To use different names, set `brand.client_model`, `brand.tenant_client_relationship` or `brand.client_logo_disk` in `config/brand.php`.
 
 **3. Use the trait in the PanelProvider,** wrapping the finished panel so its middleware runs after the cookie and session middleware:
 
@@ -108,6 +108,26 @@ class AppPanelProvider extends PanelProvider
 ```
 
 Inside a tenant, the branding follows that tenant's client. On the login and password pages there is no tenant yet, so a `?client=<slug>` link brands them (for example `/app/login?client=acme`). A year-long `brand_client` cookie then remembers the client for later visits. With no client, or a client without a logo or colour, the defaults above show. In dark mode the client logo sits on a small white plate.
+
+**Favicons.** The browser tab uses the client's square `icon`. Without one, `ClientFavicon` makes a favicon from their logo: scaled to fit on a white 256px square, so a wide wordmark is never squashed. It's generated once per logo, stored on the logo's disk under `brand-favicons/`, and needs PHP's GD extension. SVG logos, or no GD, fall back to the logo itself.
+
+**Pages outside the panel.** Public pages (a booking form, a check-in screen) have no tenant, so tell `ClientBranding` whose page it is from the page's `mount()`, then use it in the layout:
+
+```php
+app(\App\Brand\ClientBranding::class)->useClient($event->client, pageTitle: $event->name);
+```
+
+```blade
+@php($branding = app(\App\Brand\ClientBranding::class))
+<title>{{ $branding->title() ?? config('app.name') }}</title>
+@if ($favicon = $branding->faviconUrl())
+    <link rel="icon" href="{{ $favicon }}">
+@else
+    <x-brand.favicons />
+@endif
+```
+
+`ClientBranding` is bound once per request by `HasClientBranding`. In an app without a client panel, bind it yourself with `$this->app->scoped(\App\Brand\ClientBranding::class)` in a service provider.
 
 ## Updating a brand
 

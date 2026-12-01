@@ -15,16 +15,18 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 
 /**
- * Works out whose branding a Filament panel shows: the current tenant's
- * client once a tenant is resolved, otherwise the client named by a
- * ?client=<slug> login link, otherwise the one remembered in a cookie from
- * that link or the last visit. With none of those, or a client without a
- * logo/colour, the panel keeps its own default branding.
+ * Works out whose branding a page shows. In order: a client set explicitly
+ * with useClient() (pages outside the panel, such as public booking pages),
+ * the current Filament tenant's client, the client named by a ?client=<slug>
+ * login link, or the one remembered in a cookie from that link or the last
+ * visit. With none of those, or a client without a logo/colour, the page
+ * keeps its own default branding.
  *
  * Conventions, each overridable in config/brand.php:
- * - brand.client_model (App\Models\Client) has `name`, `slug`, `brand_color`
- *   and a `logo` path. A `logoUrl()` method on the model wins over the
- *   brand.client_logo_disk (default filesystem disk) for the logo's URL.
+ * - brand.client_model (App\Models\Client) has `name`, `slug`, `brand_color`,
+ *   a `logo` path and an optional square `icon` path. `logoUrl()`/`iconUrl()`
+ *   methods on the model win over brand.client_logo_disk (default
+ *   filesystem disk) for their URLs.
  * - The panel's tenant is either the client itself or has a
  *   brand.tenant_client_relationship (`client`) leading to it.
  */
@@ -38,10 +40,29 @@ class ClientBranding
 
     private ?Model $client = null;
 
+    private ?Model $explicitClient = null;
+
+    private ?string $pageTitle = null;
+
     public function __construct(private Request $request) {}
+
+    /**
+     * Brands a page outside the panel, such as a public booking page, as
+     * this client. Call it from the page's mount(). An optional page title
+     * becomes "<page title> · <client name>" in the browser tab.
+     */
+    public function useClient(?Model $client, ?string $pageTitle = null): void
+    {
+        $this->explicitClient = $client;
+        $this->pageTitle = $pageTitle;
+    }
 
     public function client(): ?Model
     {
+        if ($this->explicitClient) {
+            return $this->explicitClient;
+        }
+
         $tenant = Filament::getTenant();
 
         if ($tenant instanceof Model) {
@@ -88,6 +109,61 @@ class ClientBranding
         $path = $client->getAttribute('logo');
 
         return filled($path) ? Storage::disk(config('brand.client_logo_disk'))->url($path) : null;
+    }
+
+    /**
+     * The client's own square icon, if they have one.
+     */
+    public function iconUrl(): ?string
+    {
+        $client = $this->client();
+
+        if (! $client) {
+            return null;
+        }
+
+        if (method_exists($client, 'iconUrl')) {
+            return $client->iconUrl();
+        }
+
+        $path = $client->getAttribute('icon');
+
+        return filled($path) ? Storage::disk(config('brand.client_logo_disk'))->url($path) : null;
+    }
+
+    /**
+     * The browser-tab icon: the client's square icon, or failing that their
+     * logo padded onto a white square (see ClientFavicon), so a wide logo is
+     * never squashed. Null when the client has neither.
+     */
+    public function faviconUrl(): ?string
+    {
+        if ($icon = $this->iconUrl()) {
+            return $icon;
+        }
+
+        $logo = $this->client()?->getAttribute('logo');
+
+        if (blank($logo)) {
+            return null;
+        }
+
+        return ClientFavicon::fromLogo(config('brand.client_logo_disk'), $logo) ?? $this->logoUrl();
+    }
+
+    /**
+     * The browser-tab title for a page branded with useClient(): "<page> ·
+     * <client>", just the client's name, or null when no client is set.
+     */
+    public function title(): ?string
+    {
+        $name = $this->explicitClient?->getAttribute('name');
+
+        if (blank($name)) {
+            return null;
+        }
+
+        return filled($this->pageTitle) ? "{$this->pageTitle} · {$name}" : $name;
     }
 
     /**
