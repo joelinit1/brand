@@ -42,6 +42,7 @@ php artisan brand:sync registration-space   # or jma-events
 | `resources/css/brand.css` | Onest `@font-face` rules, CSS variables, and the Tailwind v4 `@theme` when the app uses v4 |
 | `tailwind.brand.preset.js` | Only for Tailwind v3 apps |
 | `resources/views/components/brand/` | `logo`, `icon`, `favicons` and `auth-aurora` Blade components |
+| `app/Brand/` | Only with `--client-branding` (or once an app has it): `ClientBranding`, `ApplyClientBranding` and `HasClientBranding`. See [Client branding](#client-branding-white-label-panels) |
 
 Don't edit the synced files by hand: change this repo and re-sync.
 
@@ -70,6 +71,43 @@ $panel->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn (): string => Blade
 ```
 
 It is restyled by re-syncing, like everything else here.
+
+## Client branding (white-label panels)
+
+Apps used by several clients can show each client's own logo, favicon, name and primary colour in a Filament panel instead of the app's brand. URLs and emails stay the same. The client's data lives in the app's own database, never in this repo.
+
+**1. Sync the classes** (once; later syncs keep them up to date):
+
+```bash
+php artisan brand:sync registration-space --client-branding
+```
+
+This writes `App\Brand\ClientBranding`, `ApplyClientBranding` and the `HasClientBranding` trait into `app/Brand/`. They're copied rather than loaded from the package because the package is a dev dependency.
+
+**2. Give the app a client model.** By convention it's `App\Models\Client`, with `name`, `slug`, `brand_color` (hex) and `logo` (a storage path; a `logoUrl()` method on the model wins if it has one). The panel's tenant is either the client itself or has a `client` relationship leading to it, such as an event that belongs to a client. To use different names, set `brand.client_model`, `brand.tenant_client_relationship` or `brand.client_logo_disk` in `config/brand.php`.
+
+**3. Use the trait in the PanelProvider,** wrapping the finished panel so its middleware runs after the cookie and session middleware:
+
+```php
+use App\Brand\HasClientBranding;
+
+class AppPanelProvider extends PanelProvider
+{
+    use HasClientBranding;
+
+    public function panel(Panel $panel): Panel
+    {
+        return $this->withClientBranding(
+            $panel->id('app')->/* ... */->authMiddleware([Authenticate::class]),
+            logo: asset('brand/logo/registration-space-horizontal-colour.svg'),
+            darkModeLogo: asset('brand/logo/registration-space-horizontal-reversed.svg'),
+            favicon: asset('favicon.svg'),
+        );
+    }
+}
+```
+
+Inside a tenant, the branding follows that tenant's client. On the login and password pages there is no tenant yet, so a `?client=<slug>` link brands them (for example `/app/login?client=acme`). A year-long `brand_client` cookie then remembers the client for later visits. With no client, or a client without a logo or colour, the defaults above show. In dark mode the client logo sits on a small white plate.
 
 ## Updating a brand
 

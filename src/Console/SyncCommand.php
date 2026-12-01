@@ -13,7 +13,8 @@ class SyncCommand extends Command
      */
     protected $signature = 'brand:sync
         {brand : The brand to sync (jma-events or registration-space)}
-        {--force : Overwrite existing favicon files without asking}';
+        {--force : Overwrite existing favicon files without asking}
+        {--client-branding : Also sync the per-client Filament panel branding classes into app/Brand}';
 
     /**
      * @var string
@@ -47,6 +48,7 @@ class SyncCommand extends Command
         $tailwindVersion = $this->tailwindMajorVersion($files);
         $this->syncCss($files, $source, $tailwindVersion);
         $this->syncComponents($files, $meta);
+        $clientBranding = $this->syncClientBranding($files);
         $this->writeManifest($files, $meta, $tailwindVersion);
 
         $this->components->info("{$meta['name']} brand synced.");
@@ -55,6 +57,7 @@ class SyncCommand extends Command
             'Favicons: public/ (favicon.ico, favicon.svg, apple-touch-icon.png, android-chrome-*, maskable-512.png, site.webmanifest)',
             'CSS: resources/css/brand.css'.($tailwindVersion === 4 ? ' (includes the Tailwind v4 @theme)' : ''),
             'Blade: <x-brand.logo />, <x-brand.icon />, <x-brand.favicons />, <x-brand.auth-aurora />',
+            ...($clientBranding ? ['Client branding: app/Brand/ (ClientBranding, ApplyClientBranding, HasClientBranding)'] : []),
         ]);
 
         return self::SUCCESS;
@@ -159,6 +162,27 @@ class SyncCommand extends Command
 
             $files->put($target.'/'.$stub->getFilename(), $contents);
         }
+    }
+
+    /**
+     * Per-client panel branding is opt-in: synced with --client-branding, and
+     * kept up to date on every later sync once an app has it.
+     */
+    private function syncClientBranding(Filesystem $files): bool
+    {
+        $target = app_path('Brand');
+
+        if (! $this->option('client-branding') && ! $files->exists("{$target}/ClientBranding.php")) {
+            return false;
+        }
+
+        $files->ensureDirectoryExists($target);
+
+        foreach ($files->files($this->packagePath('stubs/client-branding')) as $stub) {
+            $files->copy($stub->getPathname(), "{$target}/{$stub->getFilename()}");
+        }
+
+        return true;
     }
 
     /**
