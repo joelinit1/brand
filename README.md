@@ -116,7 +116,7 @@ Inside a tenant, the branding follows that tenant's client. On the login and pas
    pip install fonttools uharfbuzz brotli cairosvg pillow
    python3 generator/brandkit.py            # all brands, or name one
    ```
-2. Commit, then tag a release: `git tag v1.1.0 && git push --tags`.
+2. Open a PR and merge it. The **Tag release** workflow tags `main` with the next version automatically: a patch bump by default, or put `[minor]`/`[major]` in the PR title for a bigger one, or `[skip tag]` to merge without releasing.
 3. In each app: `composer update joelinit1/brand && php artisan brand:sync <brand> --force`, then commit.
 
 ## Adding a new brand
