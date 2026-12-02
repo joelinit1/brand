@@ -1,11 +1,12 @@
 # joelinit1/brand
 
-The single source of truth for the **jma.events** and **registration.space** brands: logos, icons, favicons, Onest fonts, design tokens and Blade components, synced into Laravel apps with one Artisan command.
+The single source of truth for the **jma.events**, **registration.space** and **shocker.football** brands: logos, icons, favicons, Onest fonts, design tokens and Blade components, synced into Laravel apps with one Artisan command.
 
 | Brand | Mark | Primary | Guide |
 |---|---|---|---|
 | `jma-events` | J | Electric blue `#2F5BFF` | [brands/jma-events/BRAND.md](brands/jma-events/BRAND.md) |
 | `registration-space` | r | Violet `#6D4AFF` | [brands/registration-space/BRAND.md](brands/registration-space/BRAND.md) |
+| `shocker-football` | s | Floodlight green `#00FF85`, ink mark | [brands/shocker-football/BRAND.md](brands/shocker-football/BRAND.md) |
 
 ## Adding a brand to an app
 
@@ -23,7 +24,7 @@ The package is a **development dependency**. `brand:sync` copies everything into
 
 ```bash
 composer require --dev joelinit1/brand
-php artisan brand:sync registration-space   # or jma-events
+php artisan brand:sync registration-space   # or jma-events, shocker-football
 ```
 
 **3. Wire it up** (once per app):
