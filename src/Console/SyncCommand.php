@@ -12,7 +12,7 @@ class SyncCommand extends Command
      * @var string
      */
     protected $signature = 'brand:sync
-        {brand : The brand to sync (jma-events or registration-space)}
+        {brand : The brand to sync (jma-events, registration-space or shocker-football)}
         {--force : Overwrite existing favicon files without asking}';
 
     /**

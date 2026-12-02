@@ -1,0 +1,31 @@
+/* shocker.football — Tailwind CSS v4 theme. @import after 'tailwindcss'. */
+@theme {
+  --font-sans: Onest, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-brand: #00FF85;
+  --color-ink: #0B0F0D;
+  --color-accent: #00FF85;
+  --color-surface: #EEF8F2;
+  --color-brand-50: #F0FFF8;
+  --color-brand-100: #DEFFEF;
+  --color-brand-200: #BDFFDF;
+  --color-brand-300: #8CFFC8;
+  --color-brand-400: #4CFFAA;
+  --color-brand-500: #00FF85;
+  --color-brand-600: #02D46F;
+  --color-brand-700: #04A95A;
+  --color-brand-800: #067B43;
+  --color-brand-900: #084B2B;
+  --color-brand-950: #0A2C1B;
+  --color-neutral-50: #F7F8FB;
+  --color-neutral-100: #EEF0F5;
+  --color-neutral-200: #DDE1EA;
+  --color-neutral-300: #C3C9D6;
+  --color-neutral-400: #8F98AB;
+  --color-neutral-500: #626C82;
+  --color-neutral-600: #475066;
+  --color-neutral-700: #333B50;
+  --color-neutral-800: #1F263A;
+  --color-neutral-900: #141A2E;
+  --color-neutral-950: #0B0F0D;
+  --tracking-wordmark: -0.035em;
+}

@@ -1,6 +1,6 @@
 {
     "name": "joelinit1/brand",
-    "description": "jma.events and registration.space brand assets, synced into Laravel apps with php artisan brand:sync.",
+    "description": "jma.events, registration.space and shocker.football brand assets, synced into Laravel apps with php artisan brand:sync.",
     "type": "library",
     "license": "proprietary",
     "require": {

@@ -53,12 +53,45 @@ def r_mark():
                              "- **The split** is 4% of the r's height (10% in the small cut).\n"
                              "- Built on the same system as the jma.events J, so the two marks read as a family.")
 
+def s_flick_mark():
+    # Two pieces: an outer curve of radius u and an inner corner of radius ½u (u =
+    # piece height). Each piece's inner end grows a tail that wraps the other
+    # piece's inner corner at the same gap, so the split is one constant-width swoosh.
+    H = 2.08; W = 1.7     # overall height and width, in full-size piece heights
+    def gap(small): return (0.10 if small else 0.04) * H
+    def paths(ox, oy, s, small=False):
+        g = gap(small); u = (H - g) / 2; R = u; ri = u / 2; ro = ri + g   # small cut: same height, wider gap
+        X = lambda v: f"{ox + v*s:.3f}"; Y = lambda v: f"{oy + v*s:.3f}"; Rr = lambda v: f"{v*s:.3f}"
+        ys, yb2 = u, u + g
+        t = (ro*ro - ri*ri) ** 0.5
+        top = (f"M{X(0)} {Y(yb2 + ri - t)} V{Y(ys)} A{Rr(R)} {Rr(R)} 0 0 1 {X(R)} {Y(0)} H{X(W)} V{Y(ys - ri)} "
+               f"A{Rr(ri)} {Rr(ri)} 0 0 1 {X(W - ri)} {Y(ys)} H{X(ri)} A{Rr(ro)} {Rr(ro)} 0 0 0 {X(0)} {Y(yb2 + ri - t)} Z")
+        bot = (f"M{X(ri)} {Y(yb2)} H{X(W - ri)} A{Rr(ro)} {Rr(ro)} 0 0 0 {X(W)} {Y(ys - ri + t)} V{Y(H - R)} "
+               f"A{Rr(R)} {Rr(R)} 0 0 1 {X(W - R)} {Y(H)} H{X(0)} V{Y(yb2 + ri)} A{Rr(ri)} {Rr(ri)} 0 0 1 {X(ri)} {Y(yb2)} Z")
+        return top + " " + bot
+    return dict(height=H, width=lambda small: W, paths=paths, name='s', share=0.56, maskable_share=0.46,
+                construction="- **Grid unit u** is the height of each piece. Each piece is 1.7u wide.\n"
+                             "- **Two radii,** as in the registration.space r: u for the outer curves (top-left, bottom-right), "
+                             "½u for the inner corners.\n"
+                             "- **The flick:** each piece's inner end grows a tail that wraps the other piece's inner corner at the "
+                             "same distance as the split, so the split is one constant-width swoosh.\n"
+                             "- **The split** is 4% of the s's height, widened to 10% in the small cut (same overall height).")
+
 BRANDS = {
   'jma-events': dict(slug='jma-events', name='jma.events', legal='JMA Event Services Ltd', bold='jma', regular='events',
                      mark=j_mark(), min_lockup=('120 px', '30 mm'), primary='#2F5BFF', primary_name='Electric blue', ink='#0B1026', accent='#8FA6FF', surface='#F3F5FF'),
   'registration-space': dict(slug='registration-space', name='registration.space', legal='registration.space (a JMA Event Services Ltd product)',
                      bold='registration', regular='space',
                      mark=r_mark(), min_lockup=('160 px', '40 mm'), primary='#6D4AFF', primary_name='Violet', ink='#1A1238', accent='#B7A6FF', surface='#F5F3FF'),
+  # Keeps the original Shocker bright green so the rebrand stays recognisable.
+  # White can't sit on it (1.3:1), so the mark is ink (on_primary), like the
+  # site's green buttons, and the full stop on light backgrounds is a darker
+  # green (dot_on_light). Both settings default to the family behaviour.
+  'shocker-football': dict(slug='shocker-football', name='shocker.football', legal='shocker.football (a JMA Event Services Ltd product)',
+                     bold='shocker', regular='football',
+                     mark=s_flick_mark(), min_lockup=('140 px', '35 mm'), primary='#00FF85', primary_name='Floodlight green',
+                     ink='#0B0F0D', accent='#00FF85', surface='#EEF8F2',
+                     on_primary='#0B0F0D', on_primary_name='Ink', dot_on_light='#0B7F47'),
 }
 
 TILE_R = 0.22
@@ -107,6 +140,9 @@ def build(key):
     if os.path.exists(OUT): shutil.rmtree(OUT)
     for d in ['icon', 'logo', 'png/icon', 'png/logo', 'favicon', 'tokens', 'fonts']: os.makedirs(f'{OUT}/{d}')
     P, INK, ACC, SURF = B['primary'], B['ink'], B['accent'], B['surface']
+    # Mark colour on the primary tile, and the full stop's colour on light backgrounds.
+    # Both default to the family look: white mark, primary-coloured full stop.
+    ON, ON_NAME, DOTL = B.get('on_primary', WHITE), B.get('on_primary_name', 'White'), B.get('dot_on_light', P)
     files = {}
     def write(rel, s):
         open(f'{OUT}/{rel}', 'w').write(s); files[rel] = s
@@ -146,8 +182,8 @@ def build(key):
         _, ww = wordmark(0, 0, TS, ink, dot); wm, _ = wordmark(0, ASC, TS, ink, dot)
         return svg_doc(ww, ASC-DESC, wm, B['name']), ww, ASC-DESC
 
-    variants = {'colour': (INK, P, lambda x, y, s: tile(x, y, s, P, WHITE)),
-                'reversed': (WHITE, ACC, lambda x, y, s: tile(x, y, s, P, WHITE)),
+    variants = {'colour': (INK, DOTL, lambda x, y, s: tile(x, y, s, P, ON)),
+                'reversed': (WHITE, ACC, lambda x, y, s: tile(x, y, s, P, ON)),
                 'mono-black': (BLACK, BLACK, lambda x, y, s: cutout(x, y, s, BLACK)),
                 'mono-white': (WHITE, WHITE, lambda x, y, s: cutout(x, y, s, WHITE))}
     sizes = {}
@@ -157,8 +193,8 @@ def build(key):
         s, w, h = wmonly(ink, dot); write(f'logo/{B["slug"]}-wordmark-{v}.svg', s)
 
     S = 600; pre = B['slug']
-    write(f'icon/{pre}-icon.svg', svg_doc(S, S, tile(0, 0, S, P, WHITE), f'{B["name"]} icon'))
-    write(f'icon/{pre}-icon-small.svg', svg_doc(S, S, tile(0, 0, S, P, WHITE, small=True), f'{B["name"]} icon (small sizes)'))
+    write(f'icon/{pre}-icon.svg', svg_doc(S, S, tile(0, 0, S, P, ON), f'{B["name"]} icon'))
+    write(f'icon/{pre}-icon-small.svg', svg_doc(S, S, tile(0, 0, S, P, ON, small=True), f'{B["name"]} icon (small sizes)'))
     write(f'icon/{pre}-icon-ink.svg', svg_doc(S, S, tile(0, 0, S, INK, WHITE), f'{B["name"]} icon'))
     write(f'icon/{pre}-icon-mono-black.svg', svg_doc(S, S, cutout(0, 0, S, BLACK), f'{B["name"]} icon'))
     write(f'icon/{pre}-icon-mono-white.svg', svg_doc(S, S, cutout(0, 0, S, WHITE), f'{B["name"]} icon'))
@@ -181,10 +217,10 @@ def build(key):
     Image.open('/tmp/f48.png').save(f'{OUT}/favicon/favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)],
                                     append_images=[Image.open('/tmp/f16.png'), Image.open('/tmp/f32.png')])
     shutil.copy(f'{OUT}/icon/{pre}-icon-small.svg', f'{OUT}/favicon/favicon.svg')
-    render(svg_doc(S, S, tile(0, 0, S, P, WHITE, radius=False), 'icon'), f'{OUT}/favicon/apple-touch-icon.png', 180, 180)
+    render(svg_doc(S, S, tile(0, 0, S, P, ON, radius=False), 'icon'), f'{OUT}/favicon/apple-touch-icon.png', 180, 180)
     render(files[f'icon/{pre}-icon.svg'], f'{OUT}/favicon/android-chrome-192.png', 192, 192)
     render(files[f'icon/{pre}-icon.svg'], f'{OUT}/favicon/android-chrome-512.png', 512, 512)
-    render(svg_doc(S, S, f'<rect width="{S}" height="{S}" fill="{P}"/><path fill="{WHITE}" d="{mark_d(S*M["maskable_share"], S/2, S/2)}"/>', 'icon'),
+    render(svg_doc(S, S, f'<rect width="{S}" height="{S}" fill="{P}"/><path fill="{ON}" d="{mark_d(S*M["maskable_share"], S/2, S/2)}"/>', 'icon'),
            f'{OUT}/favicon/maskable-512.png', 512, 512)
     write('favicon/site.webmanifest', json.dumps({"name": B['name'], "short_name": B['name'], "icons": [
         {"src": "/android-chrome-192.png", "sizes": "192x192", "type": "image/png"},
@@ -246,9 +282,10 @@ def build(key):
         "    ->brandLogoHeight('2rem')\n    ->favicon(asset('favicon.svg'))\n"
         "    ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn (): string => Blade::render('<x-brand.auth-aurora />'));\n")
 
-    pairs = [(f"White on {B['primary_name']}", WHITE, P), (f"{B['primary_name']} on White", P, WHITE),
+    pairs = [(f"{ON_NAME} on {B['primary_name']}", ON, P), (f"{B['primary_name']} on White", P, WHITE),
              (f"{B['primary_name']} on Surface", P, SURF), ("Ink on White", INK, WHITE), ("Ink on Surface", INK, SURF),
              ("White on Ink", WHITE, INK), ("Accent on Ink", ACC, INK), (f"{B['primary_name']} on Ink", P, INK)]
+    if DOTL != P: pairs.insert(2, ("Full stop on White", DOTL, WHITE))
     def verdict(c): return "AAA" if c >= 7 else "AA for all text" if c >= 4.5 else "Large text and graphics only" if c >= 3 else "Decorative only"
     rows = "\n".join(f"| {n} | {cr(a, b):.2f}:1 | {verdict(cr(a, b))} |" for n, a, b in pairs)
     md = f"""# {B['name']} — Brand guidelines
@@ -260,8 +297,8 @@ Logos, icons, favicons, fonts and design tokens for {B['name']}. It is the siste
 
 ## 1. The logo
 
-- **The {M['name']} icon:** a geometric {M['name']} made of two pieces with a narrow parallel split, white on a rounded {B['primary_name'].lower()} tile.
-- **The wordmark:** `{B['name']}` in Onest. **{B['bold']}** is Bold (700), the **full stop** is {B['primary_name'].lower()}, and **{B['regular']}** is Regular (400), all tracked at −0.035em.
+- **The {M['name']} icon:** a geometric {M['name']} made of two pieces with a narrow parallel split, {ON_NAME.lower()} on a rounded {B['primary_name'].lower()} tile.
+- **The wordmark:** `{B['name']}` in Onest. **{B['bold']}** is Bold (700), the **full stop** is {B['primary_name'].lower() if DOTL == P else f'{DOTL} on light backgrounds and {ACC} on dark ones'}, and **{B['regular']}** is Regular (400), all tracked at −0.035em.
 
 | File | Use it for |
 |---|---|

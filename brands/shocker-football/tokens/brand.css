@@ -1,0 +1,64 @@
+/* shocker.football brand — generated from tokens/tokens.json */
+
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/onest-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/onest-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/onest-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/onest-latin-700-normal.woff2') format('woff2');
+}
+
+:root {
+  --sf-brand: #00FF85;
+  --sf-ink: #0B0F0D;
+  --sf-accent: #00FF85;
+  --sf-surface: #EEF8F2;
+  --sf-brand-50: #F0FFF8;
+  --sf-brand-100: #DEFFEF;
+  --sf-brand-200: #BDFFDF;
+  --sf-brand-300: #8CFFC8;
+  --sf-brand-400: #4CFFAA;
+  --sf-brand-500: #00FF85;
+  --sf-brand-600: #02D46F;
+  --sf-brand-700: #04A95A;
+  --sf-brand-800: #067B43;
+  --sf-brand-900: #084B2B;
+  --sf-brand-950: #0A2C1B;
+  --sf-neutral-50: #F7F8FB;
+  --sf-neutral-100: #EEF0F5;
+  --sf-neutral-200: #DDE1EA;
+  --sf-neutral-300: #C3C9D6;
+  --sf-neutral-400: #8F98AB;
+  --sf-neutral-500: #626C82;
+  --sf-neutral-600: #475066;
+  --sf-neutral-700: #333B50;
+  --sf-neutral-800: #1F263A;
+  --sf-neutral-900: #141A2E;
+  --sf-neutral-950: #0B0F0D;
+  --sf-font-sans: Onest, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sf-tracking-wordmark: -0.035em;
+}
